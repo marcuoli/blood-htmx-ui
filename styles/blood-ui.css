@@ -1,0 +1,57 @@
+.ghtui-document { margin: 0; }
+.ghtui-app {
+  --accent: #4f46e5;
+  --gap: 1rem;
+  color-scheme: light;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: Canvas;
+  color: CanvasText;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.ghtui-app[data-ui-theme="forest"] { --accent: #138565; }
+.ghtui-app[data-ui-theme="ocean"] { --accent: #087ca7; }
+.ghtui-app[data-ui-density="compact"] { --gap: .625rem; }
+.ghtui-app[data-ui-mode="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  .ghtui-app[data-ui-mode="system"] { color-scheme: dark; }
+}
+.ghtui-widget, .ghtui-metric-card {
+  border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+  border-radius: .85rem;
+  padding: var(--gap);
+  overflow-wrap: anywhere;
+}
+.ghtui-widget :is(h2,p), .ghtui-metric-card p { margin: 0; }
+.ghtui-widget-heading { margin-block-end: var(--gap); }
+.ghtui-stack, .ghtui-refresh { display: grid; gap: var(--gap); }
+.ghtui-metric-label, .ghtui-metric-note, .ghtui-widget-heading p { font-size: .9rem; }
+.ghtui-metric-value { font-weight: 650; font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.ghtui-button, .ghtui-input {
+  justify-self: start;
+  font: inherit;
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid var(--accent);
+  border-radius: .5rem;
+  padding: .45rem .85rem;
+}
+.ghtui-button { cursor: pointer; }
+.ghtui-app :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.ghtui-status { --dot: #86909c; display: inline-flex; gap: .6rem; align-items: center; }
+.ghtui-status[data-tone="success"] { --dot: #16a36e; }
+.ghtui-status[data-tone="warning"] { --dot: #d68b18; }
+.ghtui-status[data-tone="danger"] { --dot: #d84850; }
+.ghtui-status[data-tone="info"] { --dot: #348bea; }
+.ghtui-status-dot { flex: none; position: relative; border-radius: 50%; width: .6rem; height: .6rem; background: var(--dot); }
+@media (prefers-reduced-motion: no-preference) {
+  .ghtui-status[data-pulse="true"] .ghtui-status-dot::after {
+    content: ""; position: absolute; inset: 0; border: 1px solid var(--dot);
+    border-radius: inherit; animation: blood-ui-ring 1.65s ease-out infinite;
+  }
+}
+@keyframes blood-ui-ring { to { transform: scale(2.1); opacity: 0; } }
+.ghtui-theme-switcher { display: flex; flex-wrap: wrap; gap: var(--gap); align-items: center; }
+.ghtui-mode-toggle-plain { border: none; display: inline-grid; place-items: center; padding: .625rem; }
+.ghtui-mode-toggle-plain [hidden] { display: none; }

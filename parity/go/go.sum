@@ -1,0 +1,8 @@
+github.com/a-h/templ v0.3.1118 h1:rZv90g1xVb7ieNz4j5WK6yQePZfsg7j7fVvP8qVmeJI=
+github.com/a-h/templ v0.3.1118/go.mod h1:ttKggixbDULrwkJzfEO5fa4IPGTKiRt3qP09zjPuCS4=
+github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
+github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
+github.com/marcuoli/go-htmx-ui v0.15.3-0.20261228120744-dada1b541c55 h1:OBGvtJlvJFMlontVPA1sT+db34iobmNKdhMJDOGey0g=
+github.com/marcuoli/go-htmx-ui v0.15.3-0.20261228120744-dada1b541c55/go.mod h1:PvrIhj1aHQK09XPlvcVjKoWJfopQ0uQ+ShEyMLc+XYY=
+github.com/marcuoli/go-versioning v0.3.2-0.20261106100520-4c3c478eb827 h1:GfBzTqk1P9mtbm+U5PVmhTi8csNebXXn4E0wigrlmEs=
+github.com/marcuoli/go-versioning v0.3.2-0.20261106100520-4c3c478eb827/go.mod h1:+vq2UFaW1s/5rVgOI0YDY9lk93QWWUuqJ4JA8u6nS8A=

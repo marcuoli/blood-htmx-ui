@@ -1,0 +1,5 @@
+.blood/
+/parity/out/
+/public/assets/ui/
+*.exe
+*.pdb
