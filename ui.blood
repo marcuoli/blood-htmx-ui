@@ -1,0 +1,143 @@
+namespace htmx_ui
+
+// Only this package creates markup. Applications supply text, never expressions.
+pub struct Fragment {
+    priv markup: str,
+}
+
+pub fn render(fragment: Fragment) -> str { fragment.markup.clone() }
+
+pub fn stack(children: Vec<Fragment>) -> Fragment {
+    let out = ""
+    for child in children { out.push(child.markup) }
+    Fragment { markup: out }
+}
+
+@derive(Copy)
+pub enum Tone { Neutral, Success, Warning, Danger, Info }
+
+pub struct Status {
+    label: str,
+    description: str = "",
+    tone: Tone = .Neutral,
+    pulse: bool = false,
+    live: bool = false,
+}
+
+pub fn status(props: Status) -> Fragment {
+    let tone = match props.tone {
+        .Neutral => "neutral",
+        .Success => "success",
+        .Warning => "warning",
+        .Danger => "danger",
+        .Info => "info",
+    }
+    let pulse = props.pulse
+    let label = html.escape_text(props.label)
+    let role = if props.live { "status" } else { "group" }
+    let out = "<span class=\"ghtui-status\" role=\"$role\" data-tone=\"$tone\" data-pulse=\"$pulse\" data-pulse-style=\"ring\""
+    if props.description!="" {
+        let desc = html.escape_attr(props.description)
+        out.push(" title=\"$desc\" aria-label=\"$desc\"")
+    }
+    out.push("><span class=\"ghtui-status-dot\" aria-hidden=\"true\"></span><span class=\"ghtui-status-label\">$label</span></span>")
+    Fragment { markup: out }
+}
+
+pub struct Metric {
+    label: str,
+    value: str,
+    note: str = "",
+}
+
+pub fn metric(props: Metric) -> Fragment {
+    let label = html.escape_text(props.label)
+    let value = html.escape_text(props.value)
+    let exact = html.escape_attr(props.value)
+    let out = "<article class=\"ghtui-metric-card\"><p class=\"ghtui-metric-label\">$label</p><p class=\"ghtui-metric-value\" title=\"$exact\">$value</p>"
+    if props.note!="" {
+        let note = html.escape_text(props.note)
+        out.push("<p class=\"ghtui-metric-note\">$note</p>")
+    }
+    out.push("</article>")
+    Fragment { markup: out }
+}
+
+pub fn widget(title: str, description: str, body: Fragment) -> Fragment {
+    let heading = html.escape_text(title)
+    let out = "<section class=\"ghtui-widget\"><div class=\"ghtui-widget-heading\"><div><h2>$heading</h2>"
+    if description!="" {
+        let desc = html.escape_text(description)
+        out.push("<p>$desc</p>")
+    }
+    out.push("</div></div><div class=\"ghtui-stack\">")
+    out.push(body.markup)
+    out.push("</div></section>")
+    Fragment { markup: out }
+}
+
+// Restrict refresh requests to plain, same-origin paths. The endpoint returns
+// the replacement contents only. The button survives repeated swaps.
+pub fn refresh(path: str, label: str, initial: Fragment) -> Option<Fragment> {
+    if !path.starts_with("/") || path.contains("//") || path.contains("..") { return .None }
+    for c in path.chars() {
+        if !((c>=48 && c<=57) || (c>=65 && c<=90) || (c>=97 && c<=122)
+            || c==47 || c==45 || c==95 || c==46) { return .None }
+    }
+    let text = html.escape_text(label)
+    let out = "<div class=\"ghtui-refresh\"><button type=\"button\" class=\"ghtui-button\" hx-get=\"$path\" hx-target=\"next .ghtui-result\" hx-swap=\"innerHTML\">$text</button><div class=\"ghtui-result\">"
+    out.push(initial.markup)
+    out.push("</div></div>")
+    .Some(Fragment { markup: out })
+}
+
+pub fn appearance() -> Fragment {
+    let out = "<div class=\"ghtui-theme-switcher\"><label>Theme <select class=\"ghtui-input\" data-ui-theme-select aria-label=\"Theme\" disabled><option value=\"standard\" selected>Standard</option><option value=\"ocean\">Ocean</option><option value=\"forest\">Forest</option></select></label>"
+    out.push("<button type=\"button\" class=\"ghtui-button ghtui-mode-toggle ghtui-mode-toggle-plain\" data-ui-mode-toggle data-ui-appearance-style=\"plain\" aria-label=\"Switch to dark mode\" title=\"Switch to dark mode\" disabled>")
+    out.push("<svg data-ui-mode-icon=\"moon\" width=\"20\" height=\"20\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z\"/></svg>")
+    out.push("<svg data-ui-mode-icon=\"sun\" width=\"20\" height=\"20\" aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" hidden><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3\"/></svg></button></div>")
+    Fragment { markup: out }
+}
+
+pub fn page(title: str, body: Fragment) -> str {
+    let text = html.escape_text(title)
+    let out = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>$text</title>"
+    out.push("<link rel=\"stylesheet\" href=\"/assets/ui/blood-ui.css\">")
+    out.push(runtime_head())
+    out.push("</head><body class=\"ghtui-document\"><main class=\"ghtui-app\" data-ui-app data-ui-theme=\"standard\" data-ui-mode=\"system\" data-ui-density=\"comfortable\" data-ui-storage-key=\"blood-htmx-ui:appearance\">")
+    out.push(body.markup)
+    out.push("</main></body></html>")
+    out
+}
+
+test "reject nonlocal refresh and unsafe selectors" {
+    let body = stack([])
+    for bad in ["//host/path","https://host","/../escape","/a\\b","/a\"","/%2fhost"] {
+        assert refresh(bad,"Load",body) is .None
+    }
+    assert refresh("/items/2","Load",body) is .Some(_)
+}
+
+test "escape text and keep partials free of frameworks" {
+    let part = status(Status { label: "<script>alert(1)</script>", description: "\" onmouseover=\"bad" })
+    let s = render(part)
+    assert !s.contains("<script")
+    assert !s.contains(" onmouseover=\"bad")
+    assert s.contains("data-pulse=\"false\"")
+    assert s.contains("data-tone=\"neutral\"")
+    assert !render(metric(Metric { label: "Count", value: "123456" })).contains("metric-note")
+    assert page("Demo",part).split("ui-core.js").len()==2
+}
+
+test "live announcements are explicit and escaped values remain inert" {
+    let live = status(Status { label: "Saved", live: true })
+    assert render(live).contains("role=\"status\"")
+    let entry = metric(Metric { label: "<img>", value: "\" autofocus=\"yes", note: "<svg>" })
+    let result = render(widget("<a>","<b>",entry))
+    assert !result.contains("<img>")
+    assert !result.contains(" autofocus=\"yes")
+    assert !result.contains("<svg>")
+    assert !result.contains("<a>")
+    assert !result.contains("<b>")
+    assert !page("</title><script>",live).contains("</title><script>")
+}

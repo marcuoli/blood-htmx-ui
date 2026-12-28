@@ -1,0 +1,16 @@
+namespace htmx_ui
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let items: Vec<Fragment> = [appearance(),status(Status { label: "Idle" })]
+    let tones: Vec<Tone> = [.Neutral,.Success,.Warning,.Danger,.Info]
+    for tone in tones {
+        items.push(status(Status { label: "A <B> & C", description: "A <B> & C: \"quoted\"", tone: tone, pulse: true }))
+    }
+    items.push(metric(Metric { label: "Requests", value: "42", note: "Today" }))
+    items.push(metric(Metric { label: "Large", value: "1234567" }))
+    let .Some(button) = refresh("/next","Refresh",status(Status { label: "Before" })) else { return }
+    items.push(button)
+    let panel = widget("Activity","Example",stack(items))
+    if render(panel).is_empty() { return }
+    std.sys.Stdio.write_out(page("Parity",panel))?
+}

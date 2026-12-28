@@ -1,0 +1,10 @@
+namespace htmx_ui
+
+// Keep these digests synchronized with the selected htmx-ui-assets release.
+priv fn runtime_head() -> str {
+    let out = ""
+    out.push("<script defer src=\"/assets/ui/ui-core.js\" integrity=\"sha384-TjOipmr3URyxaGYkbFEO5RmYdsOP9i7TcJnPRnxJ9/N9leoA9KEbuwKla3giRNa9\"></script>")
+    out.push("<script defer src=\"/assets/ui/ui-runtime.js\" integrity=\"sha384-oJIa0SsbLQfuFAg71Dc5oME+YB+1fDFrD1scDRVCuQbK2skYgNS4GO7cTMIII9Gj\"></script>")
+    out.push("<script defer src=\"/assets/ui/ui-feedback.js\" integrity=\"sha384-Uvmd6mQwC/OR2LfENHPfcTkk0y9taVXBH0RMCtwyz3UPEZ4Hi1291IWobd5gbjro\"></script>")
+    out
+}
