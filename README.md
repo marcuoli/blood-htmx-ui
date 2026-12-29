@@ -6,7 +6,7 @@ CSRF protection and response headers. No daemon or frontend build runs on import
 
 ## Use
 
-Target Blood 0.0.25. From a standalone checkout run `blood pkg fetch`,
+Target Blood 0.0.26. From a standalone checkout run `blood pkg fetch`,
 `blood check`, `blood lint`, `blood test --engine vm` and `blood test`.
 For a consumer add this entry to the package dependencies and run
 `blood pkg lock`. Substitute a reviewed full commit from this repository.
