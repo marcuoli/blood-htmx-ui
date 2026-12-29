@@ -9,7 +9,7 @@ following immutable references.
 | [rust-htmx-ui](https://github.com/marcuoli/rust-htmx-ui) | 1f789036a0efbf5f653122ce3f3391c40bce769a |
 | [htmx-ui-assets](https://github.com/marcuoli/htmx-ui-assets) | 2258e847c6ff8657bedaf9c19fc1ee71cf57eaaf |
 
-For the Linux reference workflow provide Blood 0.0.25, Clang 18, Git,
+For the Linux reference workflow provide Blood 0.0.26, Clang 18, Git,
 curl, Go 1.27.5, Rust 1.100.1, Node and playwright-core 1.66.1. Set
 CHROME_PATH to a Chromium executable and NODE_PATH to the directory
 containing playwright-core. Use a fresh scratch destination outside the
